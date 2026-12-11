@@ -33,7 +33,7 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag "cloud-05:$GITHUB_SHA" "$image:$GITHUB_SHA"
           docker push "$image:$GITHUB_SHA"
-          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image:$GITHUB_SHA" | grep -F "$image@sha256:")
           sed -i "s|^image:.*|image: $digest|" deploy/values.yaml
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
