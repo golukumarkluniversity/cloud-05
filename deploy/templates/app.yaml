@@ -51,5 +51,5 @@ spec:
       successCondition: len(result) == 1 && result[0] == 1
       provider:
         prometheus:
-          address: http://monitor:9090
+          address: http://monitor.{{ .Release.Namespace }}.svc:9090
           query: min_over_time(probe_success{job="preview"}[25s]) and on(job, instance) (up{job="preview"} == 1)
