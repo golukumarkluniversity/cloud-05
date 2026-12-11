@@ -19,7 +19,7 @@ jobs:
           python-version: '3.13'
       - run: python -m unittest -v
       - run: docker build -t cloud-05:${{ github.sha }} .
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: cloud-05:${{ github.sha }}
           severity: CRITICAL
