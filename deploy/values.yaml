@@ -1,3 +1,3 @@
-image: cloud-05:local
+image: cloud-05@sha256:4b59d7b195789103af7c0f2fa872ff53f67077c621625fdcf206d1a765c83652
 release: baseline
 fault: "0"
