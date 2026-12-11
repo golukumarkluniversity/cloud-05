@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: cloud-05
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: cloud-05}
+  template:
+    metadata:
+      labels: {app: cloud-05}
+    spec:
+      containers:
+        - name: service
+          image: {{ .Values.image | quote }}
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: RELEASE, value: {{ .Values.release | quote }}}
+            - {name: RELEASE_FAULT, value: {{ .Values.fault | quote }}}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+  strategy:
+    blueGreen:
+      activeService: active
+      previewService: preview
+      autoPromotionEnabled: true
+      prePromotionAnalysis:
+        templates: [{templateName: preview-check}]
+{{ range list "active" "preview" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ . }}
+spec:
+  selector: {app: cloud-05}
+  ports: [{port: 80, targetPort: 8080}]
+{{ end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: preview-check
+spec:
+  metrics:
+    - name: preview-availability
+      initialDelay: 45s
+      interval: 10s
+      count: 3
+      failureLimit: 0
+      successCondition: len(result) == 1 && result[0] == 1
+      provider:
+        prometheus:
+          address: http://monitor:9090
+          query: min_over_time(probe_success{job="preview"}[25s]) and on(job, instance) (up{job="preview"} == 1)

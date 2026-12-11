@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLOUD-05 release lab</title><style>
+body{font:18px/1.55 system-ui;background:#edf2f4;color:#173041;margin:8vh auto;padding:20px;max-width:760px}
+main{background:white;padding:32px;border-radius:16px}button{padding:12px;margin:4px;background:#155e65;color:white;border:0;border-radius:5px;cursor:pointer}
+pre{white-space:pre-wrap}small{color:#39646b}</style><main><small>CLOUD-05 / Offline release simulation</small>
+<h1>Progressive delivery lab</h1><p>Start each trial on the baseline. Send one in five requests to the candidate, then check which release serves the final requests.</p>
+<button onclick="trial('healthy')">Deploy healthy release</button>
+<button onclick="trial('fault')">Deploy faulty release</button>
+<pre id="result" aria-live="polite">Ready for a trial.</pre></main>
+<script>
+function trial(mode) {
+  const sample = [], baseline = [];
+  for (let i = 0; i < 10; i++) {
+    if (i % 5 === 0) sample.push(mode === 'fault' ? 503 : 200);
+    else baseline.push(200);
+  }
+  const promote = sample.every(status => status === 200);
+  document.getElementById('result').textContent = [
+    promote ? 'Promoted' : 'Rolled back',
+    'Simulated candidate responses: ' + sample.join(', '),
+    'Simulated baseline responses: ' + baseline.join(', '),
+    'Final route: ' + (promote ? 'candidate' : 'baseline')
+  ].join('\n');
+}
+</script></html>
